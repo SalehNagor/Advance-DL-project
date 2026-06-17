@@ -1,1561 +1,1970 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التعلم العميق في قطاع الاتصالات | مقرر Advanced Deep Learning</title>
-<meta name="description" content="تقرير بحثي شامل عن تطبيقات الذكاء الاصطناعي والتعلم العميق في قطاع الاتصالات — شبكات GNN، LSTM، GANs، LLMs — مع دراسات حالة لشركات Ericsson وDeepSig وstc">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #080C14;
-    --bg-card: #0D1220;
-    --bg-card2: #111827;
-    --surface: #1a2235;
-    --surface2: #1f2d44;
-    --accent: #38BDF8;
-    --accent2: #818CF8;
-    --accent3: #34D399;
-    --accent4: #F472B6;
-    --text: #E2E8F0;
-    --text-muted: #94A3B8;
-    --text-dim: #64748B;
-    --border: rgba(255,255,255,0.06);
-    --border2: rgba(56,189,248,0.2);
-    --glow: rgba(56,189,248,0.15);
-    --glow2: rgba(129,140,248,0.12);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Tajawal', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 17px;
-    line-height: 1.85;
-    direction: rtl;
-    overflow-x: hidden;
-  }
-
-  .en { font-family: 'Space Grotesk', sans-serif; }
-
-  /* ── Background grid ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
-    background-size: 60px 60px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    top: -30vh;
-    right: -20vw;
-    width: 80vw;
-    height: 80vh;
-    background: radial-gradient(ellipse at center, rgba(56,189,248,0.08) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 32px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* ══════════ HERO ══════════ */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 0 32px 64px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 24px 0;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    border-bottom: 1px solid var(--border);
-    position: relative;
-    z-index: 2;
-  }
-
-  .hero-bar .logo {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.05em;
-  }
-
-  .hero-bar .badge {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    padding: 5px 16px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-  }
-
-  .hero-center {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 80px 0 60px;
-    max-width: 1100px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-eyebrow {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 28px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .hero-eyebrow::before {
-    content: '';
-    width: 40px;
-    height: 2px;
-    background: var(--accent);
-    display: block;
-    flex-shrink: 0;
-  }
-
-  .hero h1 {
-    font-size: clamp(40px, 6.5vw, 88px);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    margin-bottom: 32px;
-    color: var(--text);
-  }
-
-  .hero h1 .line2 {
-    display: block;
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-desc {
-    font-size: 20px;
-    color: var(--text-muted);
-    max-width: 680px;
-    line-height: 1.7;
-    margin-bottom: 48px;
-    font-weight: 300;
-  }
-
-  .hero-meta {
-    display: flex;
-    gap: 40px;
-    flex-wrap: wrap;
-    padding-top: 32px;
-    border-top: 1px solid var(--border);
-    font-size: 14px;
-    color: var(--text-dim);
-  }
-
-  .hero-meta span { display: flex; align-items: center; gap: 10px; }
-  .hero-meta strong { color: var(--text-muted); font-weight: 500; }
-
-  /* Hero stats */
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    position: relative;
-    z-index: 2;
-    margin-top: 64px;
-  }
-
-  .hstat {
-    background: var(--bg-card);
-    padding: 28px 32px;
-    position: relative;
-    overflow: hidden;
-    transition: background 0.3s;
-  }
-
-  .hstat::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    left: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .hstat:hover { background: var(--surface); }
-  .hstat:hover::before { opacity: 1; }
-
-  .hstat-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 42px;
-    line-height: 1;
-    margin-bottom: 8px;
-    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hstat-label {
-    font-size: 13px;
-    color: var(--text-dim);
-    line-height: 1.4;
-  }
-
-  /* ══════════ NAV ══════════ */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(8, 12, 20, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 32px;
-  }
-
-  .nav-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 64px;
-    gap: 24px;
-  }
-
-  .nav-logo {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-
-  .nav-links {
-    display: flex;
-    gap: 0;
-    list-style: none;
-  }
-
-  .nav-links a {
-    display: flex;
-    align-items: center;
-    height: 64px;
-    padding: 0 20px;
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s;
-    position: relative;
-    white-space: nowrap;
-  }
-
-  .nav-links a::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 20px;
-    left: 20px;
-    height: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transition: transform 0.3s;
-  }
-
-  .nav-links a:hover { color: var(--text); }
-  .nav-links a:hover::after { transform: scaleX(1); }
-
-  /* ══════════ SECTIONS ══════════ */
-  section {
-    padding: 120px 0;
-    position: relative;
-    z-index: 1;
-  }
-
-  .section-tag {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .section-tag .num {
-    font-size: 13px;
-    font-weight: 700;
-    background: var(--surface);
-    border: 1px solid var(--border2);
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-
-  .section-title {
-    font-size: clamp(32px, 4vw, 54px);
-    font-weight: 900;
-    color: var(--text);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    margin-bottom: 24px;
-  }
-
-  .section-title .hl {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .section-intro {
-    font-size: 18px;
-    color: var(--text-muted);
-    max-width: 780px;
-    line-height: 1.8;
-    margin-bottom: 72px;
-    font-weight: 300;
-  }
-
-  /* ══════════ INTRO — COMPARE ══════════ */
-  .compare-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    background: var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    margin-bottom: 64px;
-  }
-
-  .compare-col {
-    background: var(--bg-card);
-    padding: 40px;
-  }
-
-  .compare-col.gen {
-    background: linear-gradient(135deg, rgba(129,140,248,0.08), rgba(244,114,182,0.05));
-    border-left: 3px solid var(--accent2);
-  }
-
-  .compare-col.pred {
-    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(52,211,153,0.05));
-    border-right: 3px solid var(--accent);
-  }
-
-  .compare-col h3 {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .compare-col.gen h3 { color: var(--accent2); }
-  .compare-col.pred h3 { color: var(--accent); }
-
-  .compare-col .sub {
-    font-size: 13px;
-    color: var(--text-dim);
-    margin-bottom: 24px;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-
-  .compare-col ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .compare-col ul li {
-    font-size: 15px;
-    color: var(--text-muted);
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    line-height: 1.6;
-  }
-
-  .compare-col ul li::before {
-    content: '→';
-    flex-shrink: 0;
-    margin-top: 2px;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-
-  .compare-col.gen ul li::before { color: var(--accent2); }
-  .compare-col.pred ul li::before { color: var(--accent); }
-
-  .pull-block {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-right: 3px solid var(--accent3);
-    border-radius: 12px;
-    padding: 32px 40px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .pull-block::before {
-    content: '"';
-    position: absolute;
-    top: -20px;
-    right: 28px;
-    font-family: 'Amiri', serif;
-    font-size: 120px;
-    color: var(--accent);
-    opacity: 0.08;
-    line-height: 1;
-    pointer-events: none;
-  }
-
-  .pull-block p {
-    font-family: 'Amiri', serif;
-    font-size: 21px;
-    line-height: 1.8;
-    color: var(--text);
-    font-style: italic;
-    position: relative;
-  }
-
-  .pull-block cite {
-    display: block;
-    margin-top: 16px;
-    font-family: 'Tajawal', sans-serif;
-    font-size: 13px;
-    font-style: normal;
-    color: var(--text-dim);
-    letter-spacing: 0.05em;
-  }
-
-  /* ══════════ MODELS ══════════ */
-  .models-section {
-    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card2) 50%, var(--bg) 100%);
-  }
-
-  .models-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-
-  .model-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 36px;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: default;
-  }
-
-  .model-card::before {
-    content: '';
-    position: absolute;
-    top: 0; right: 0; bottom: 0; left: 0;
-    opacity: 0;
-    transition: opacity 0.4s;
-    border-radius: 16px;
-  }
-
-  .model-card.gnn { border-top: 2px solid var(--accent); }
-  .model-card.gnn::before { background: radial-gradient(ellipse at 30% 0%, rgba(56,189,248,0.12) 0%, transparent 60%); }
-
-  .model-card.lstm { border-top: 2px solid var(--accent3); }
-  .model-card.lstm::before { background: radial-gradient(ellipse at 30% 0%, rgba(52,211,153,0.12) 0%, transparent 60%); }
-
-  .model-card.gan { border-top: 2px solid var(--accent2); }
-  .model-card.gan::before { background: radial-gradient(ellipse at 30% 0%, rgba(129,140,248,0.12) 0%, transparent 60%); }
-
-  .model-card.llm { border-top: 2px solid var(--accent4); }
-  .model-card.llm::before { background: radial-gradient(ellipse at 30% 0%, rgba(244,114,182,0.12) 0%, transparent 60%); }
-
-  .model-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-4px); }
-  .model-card:hover::before { opacity: 1; }
-
-  .model-card > * { position: relative; z-index: 1; }
-
-  .model-icon {
-    font-size: 36px;
-    margin-bottom: 20px;
-    display: block;
-  }
-
-  .model-tag {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 100px;
-    display: inline-block;
-    margin-bottom: 16px;
-    font-weight: 600;
-  }
-
-  .gnn .model-tag { background: rgba(56,189,248,0.15); color: var(--accent); }
-  .lstm .model-tag { background: rgba(52,211,153,0.15); color: var(--accent3); }
-  .gan .model-tag { background: rgba(129,140,248,0.15); color: var(--accent2); }
-  .llm .model-tag { background: rgba(244,114,182,0.15); color: var(--accent4); }
-
-  .model-name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 28px;
-    color: var(--text);
-    margin-bottom: 4px;
-    line-height: 1.1;
-  }
-
-  .model-name-ar {
-    font-size: 15px;
-    color: var(--text-dim);
-    margin-bottom: 20px;
-  }
-
-  .model-desc {
-    font-size: 15px;
-    line-height: 1.75;
-    color: var(--text-muted);
-    margin-bottom: 24px;
-  }
-
-  .model-app {
-    background: var(--surface);
-    border-radius: 10px;
-    padding: 16px 20px;
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.6;
-    border-right: 3px solid;
-  }
-
-  .gnn .model-app { border-color: var(--accent); }
-  .lstm .model-app { border-color: var(--accent3); }
-  .gan .model-app { border-color: var(--accent2); }
-  .llm .model-app { border-color: var(--accent4); }
-
-  .model-app strong {
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .gnn .model-app strong { color: var(--accent); }
-  .lstm .model-app strong { color: var(--accent3); }
-  .gan .model-app strong { color: var(--accent2); }
-  .llm .model-app strong { color: var(--accent4); }
-
-  /* ══════════ COMPANIES ══════════ */
-  .companies-section {
-    position: relative;
-  }
-
-  .companies-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 50%, rgba(129,140,248,0.06) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .company-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 48px;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 40px;
-    align-items: center;
-    margin-bottom: 24px;
-    transition: all 0.35s;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .company-card::after {
-    content: '';
-    position: absolute;
-    top: 0; right: 0; bottom: 0;
-    width: 3px;
-    background: linear-gradient(180deg, transparent, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 0.35s;
-  }
-
-  .company-card:hover { border-color: rgba(56,189,248,0.2); transform: translateX(-4px); }
-  .company-card:hover::after { opacity: 1; }
-
-  .company-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 72px;
-    font-weight: 700;
-    line-height: 1;
-    opacity: 0.12;
-    color: var(--accent);
-    user-select: none;
-  }
-
-  .company-info {}
-
-  .company-name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 32px;
-    color: var(--text);
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-
-  .company-origin {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 16px;
-  }
-
-  .company-desc {
-    font-size: 15px;
-    color: var(--text-muted);
-    line-height: 1.7;
-    max-width: 580px;
-  }
-
-  .company-desc strong { color: var(--accent); font-weight: 600; }
-
-  .company-kpi {
-    text-align: center;
-    padding: 24px 32px;
-    background: var(--surface);
-    border-radius: 12px;
-    min-width: 160px;
-    border: 1px solid var(--border);
-  }
-
-  .company-kpi-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 28px;
-    color: var(--text);
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-
-  .company-kpi-label {
-    font-size: 12px;
-    color: var(--text-dim);
-    line-height: 1.4;
-  }
-
-  /* ══════════ CHALLENGES ══════════ */
-  .challenges-section {
-    background: var(--bg-card2);
-  }
-
-  .challenges-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-
-  .challenge-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 36px;
-    position: relative;
-    overflow: hidden;
-    transition: transform 0.3s, border-color 0.3s;
-  }
-
-  .challenge-card:hover { transform: translateY(-6px); border-color: rgba(244,114,182,0.3); }
-
-  .ch-icon {
-    font-size: 40px;
-    margin-bottom: 20px;
-    display: block;
-  }
-
-  .ch-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--accent4);
-    margin-bottom: 12px;
-    font-weight: 600;
-  }
-
-  .ch-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 14px;
-    line-height: 1.3;
-  }
-
-  .ch-desc {
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.75;
-  }
-
-  /* ══════════ FUTURE ══════════ */
-  .future-section {
-    background: var(--bg);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .future-section::before {
-    content: '6G';
-    position: absolute;
-    top: 50%;
-    left: -80px;
-    transform: translateY(-50%);
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 400px;
-    line-height: 1;
-    color: rgba(56,189,248,0.025);
-    pointer-events: none;
-    user-select: none;
-    z-index: 0;
-  }
-
-  .future-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .future-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 40px 36px;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.35s;
-  }
-
-  .future-card:nth-child(1) { border-top: 2px solid var(--accent); }
-  .future-card:nth-child(2) { border-top: 2px solid var(--accent2); }
-  .future-card:nth-child(3) { border-top: 2px solid var(--accent3); }
-
-  .future-card:hover { transform: translateY(-6px); }
-
-  .future-card .f-icon {
-    font-size: 40px;
-    margin-bottom: 20px;
-    display: block;
-  }
-
-  .future-card h4 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 16px;
-    line-height: 1.2;
-  }
-
-  .future-card p {
-    font-size: 15px;
-    color: var(--text-muted);
-    line-height: 1.75;
-  }
-
-  .future-card .yr {
-    margin-top: 20px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .future-card:nth-child(1) .yr { color: var(--accent); }
-  .future-card:nth-child(2) .yr { color: var(--accent2); }
-  .future-card:nth-child(3) .yr { color: var(--accent3); }
-
-  /* ══════════ REFERENCES ══════════ */
-  .refs-section {
-    background: var(--bg-card2);
-    padding: 80px 0;
-  }
-
-  .refs-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 40px;
-  }
-
-  .refs-col h5 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 20px;
-    font-weight: 600;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .refs-col ul { list-style: none; }
-
-  .refs-col li {
-    font-size: 13px;
-    color: var(--text-dim);
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    line-height: 1.5;
-  }
-
-  .refs-col li a {
-    color: var(--accent);
-    text-decoration: none;
-    transition: color 0.2s;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-  }
-
-  .refs-col li a:hover { color: var(--text); }
-
-  /* ══════════ FOOTER ══════════ */
-  footer {
-    background: var(--bg-card);
-    border-top: 1px solid var(--border);
-    padding: 64px 32px 40px;
-  }
-
-  .footer-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 64px;
-    margin-bottom: 48px;
-  }
-
-  .footer-brand {}
-  .footer-brand .logo-text {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 16px;
-    display: block;
-  }
-
-  .footer-brand p {
-    font-size: 14px;
-    color: var(--text-dim);
-    line-height: 1.7;
-    max-width: 460px;
-  }
-
-  .footer-links h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-    font-weight: 600;
-  }
-
-  .footer-links ul { list-style: none; }
-  .footer-links li {
-    font-size: 14px;
-    color: var(--text-dim);
-    padding: 6px 0;
-  }
-
-  .footer-links a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
-  .footer-links a:hover { color: var(--accent); }
-
-  .footer-bottom {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
-    color: var(--text-dim);
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .footer-bottom .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    display: inline-block;
-    margin: 0 8px;
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 0.4; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.3); }
-  }
-
-  /* ══════════ ANIMATIONS ══════════ */
-  .fade-up {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
-  }
-
-  .fade-up.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .fade-up:nth-child(2) { transition-delay: 0.1s; }
-  .fade-up:nth-child(3) { transition-delay: 0.2s; }
-  .fade-up:nth-child(4) { transition-delay: 0.3s; }
-
-  /* ══════════ RESPONSIVE ══════════ */
-  @media (max-width: 1024px) {
-    .hero-stats { grid-template-columns: repeat(2, 1fr); }
-    .models-grid { grid-template-columns: 1fr; }
-    .company-card { grid-template-columns: 1fr; }
-    .company-num { display: none; }
-    .challenges-grid { grid-template-columns: 1fr; }
-    .future-cards { grid-template-columns: 1fr; }
-    .refs-grid { grid-template-columns: 1fr; }
-    .footer-inner { grid-template-columns: 1fr; }
-    .compare-grid { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 640px) {
-    .hero-stats { grid-template-columns: 1fr 1fr; }
-    .nav-links { display: none; }
-    section { padding: 80px 0; }
-  }
-
-  /* ══════════ ACCESSIBILITY ══════════ */
-  .sr-only {
-    position: absolute; width: 1px; height: 1px;
-    overflow: hidden; clip: rect(0,0,0,0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحليل مشاعر العملاء في مراكز الدعم | Advanced Deep Learning</title>
+  <meta name="description"
+    content="تقرير بحثي عن تطبيقات التعلم العميق في تحليل مشاعر العملاء بمراكز الدعم الفني — NLP، Speech Emotion Recognition، LLMs — مع دراسات حالة لشركات Google Cloud وVodafone وstc">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090F;
+      --bg-card: #0C1019;
+      --bg-card2: #101520;
+      --surface: #162035;
+      --surface2: #1a2740;
+      --accent: #6EE7B7;
+      /* emerald */
+      --accent2: #A78BFA;
+      /* violet */
+      --accent3: #FCD34D;
+      /* amber */
+      --accent4: #F87171;
+      /* red */
+      --accent5: #60A5FA;
+      /* blue */
+      --text: #E8EDF5;
+      --text-muted: #8FA3BF;
+      --text-dim: #4A6080;
+      --border: rgba(255, 255, 255, 0.055);
+      --border-g: rgba(110, 231, 183, 0.2);
+      --border-v: rgba(167, 139, 250, 0.2);
     }
-  }
-</style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.85;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    .en {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(110, 231, 183, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 231, 183, 0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -25vh;
+      right: -15vw;
+      width: 70vw;
+      height: 70vh;
+      background: radial-gradient(ellipse at center, rgba(110, 231, 183, 0.06) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══ HERO ══ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 32px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-bar .logo {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .hero-bar .badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #080C14;
+      padding: 5px 16px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+    }
+
+    .hero-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 0 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 36px;
+      height: 2px;
+      background: var(--accent);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 82px);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+
+    .hero h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 19px;
+      color: var(--text-muted);
+      max-width: 700px;
+      line-height: 1.75;
+      margin-bottom: 44px;
+      font-weight: 300;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 36px;
+      flex-wrap: wrap;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .hero-meta span {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hero-meta strong {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Hero stats */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      margin-top: 60px;
+    }
+
+    .hstat {
+      background: var(--bg-card);
+      padding: 26px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .hstat::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .hstat:hover {
+      background: var(--surface);
+    }
+
+    .hstat:hover::after {
+      opacity: 1;
+    }
+
+    .hstat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hstat-label {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    /* ══ NAV ══ */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 9, 15, 0.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 62px;
+      gap: 20px;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      height: 62px;
+      padding: 0 18px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 18px;
+      left: 18px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* ══ SECTIONS ══ */
+    section {
+      padding: 110px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-tag {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-tag .num {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border-g);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: clamp(30px, 3.8vw, 52px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+    }
+
+    .section-title .hl {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-intro {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 780px;
+      line-height: 1.8;
+      margin-bottom: 68px;
+      font-weight: 300;
+    }
+
+    /* ══ INTRO ══ */
+    .intro-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .pull-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 32px 38px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pull-block::before {
+      content: '"';
+      position: absolute;
+      top: -16px;
+      right: 24px;
+      font-family: 'Amiri', serif;
+      font-size: 110px;
+      color: var(--accent);
+      opacity: 0.07;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .pull-block p {
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      line-height: 1.85;
+      color: var(--text);
+      font-style: italic;
+      position: relative;
+    }
+
+    .pull-block cite {
+      display: block;
+      margin-top: 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      font-style: normal;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .why-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px;
+    }
+
+    .why-box h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .why-items {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .why-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      background: var(--surface);
+      border-radius: 10px;
+      border-right: 3px solid;
+    }
+
+    .why-item:nth-child(1) {
+      border-color: var(--accent);
+    }
+
+    .why-item:nth-child(2) {
+      border-color: var(--accent2);
+    }
+
+    .why-item:nth-child(3) {
+      border-color: var(--accent3);
+    }
+
+    .why-item .wi-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .why-item .wi-body h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .why-item .wi-body p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* CHURN block */
+    .churn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .churn-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+    }
+
+    .churn-item .ch-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent4);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .churn-item h4 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .churn-item p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ══ COMPARE ══ */
+    .compare-section {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card2) 50%, var(--bg) 100%);
+    }
+
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+
+    .compare-col {
+      background: var(--bg-card);
+      padding: 40px;
+    }
+
+    .compare-col.pred {
+      background: linear-gradient(135deg, rgba(110, 231, 183, 0.07), rgba(96, 165, 250, 0.04));
+      border-right: 3px solid var(--accent);
+    }
+
+    .compare-col.gen {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.07), rgba(248, 113, 113, 0.04));
+      border-left: 3px solid var(--accent2);
+    }
+
+    .compare-col h3 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .compare-col.pred h3 {
+      color: var(--accent);
+    }
+
+    .compare-col.gen h3 {
+      color: var(--accent2);
+    }
+
+    .compare-col .sub {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+    }
+
+    .compare-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .compare-col ul li {
+      font-size: 15px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.65;
+    }
+
+    .compare-col ul li::before {
+      content: '→';
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .compare-col.pred ul li::before {
+      color: var(--accent);
+    }
+
+    .compare-col.gen ul li::before {
+      color: var(--accent2);
+    }
+
+    .compare-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 15px 22px;
+      text-align: right;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    th:nth-child(2) {
+      color: var(--accent);
+    }
+
+    th:nth-child(3) {
+      color: var(--accent2);
+    }
+
+    th:first-child {
+      color: var(--text-dim);
+    }
+
+    td {
+      padding: 13px 22px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    /* ══ MODELS ══ */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .model-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .model-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+      border-radius: 16px;
+    }
+
+    .model-card.bert {
+      border-top: 2px solid var(--accent5);
+    }
+
+    .model-card.bert::before {
+      background: radial-gradient(ellipse at 30% 0%, rgba(96, 165, 250, 0.12) 0%, transparent 60%);
+    }
+
+    .model-card.ser {
+      border-top: 2px solid var(--accent3);
+    }
+
+    .model-card.ser::before {
+      background: radial-gradient(ellipse at 30% 0%, rgba(252, 211, 77, 0.12) 0%, transparent 60%);
+    }
+
+    .model-card.llm {
+      border-top: 2px solid var(--accent2);
+    }
+
+    .model-card.llm::before {
+      background: radial-gradient(ellipse at 30% 0%, rgba(167, 139, 250, 0.12) 0%, transparent 60%);
+    }
+
+    .model-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .model-card:hover::before {
+      opacity: 1;
+    }
+
+    .model-card>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .model-icon {
+      font-size: 34px;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .model-tag {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 100px;
+      display: inline-block;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .bert .model-tag {
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent5);
+    }
+
+    .ser .model-tag {
+      background: rgba(252, 211, 77, 0.15);
+      color: var(--accent3);
+    }
+
+    .llm .model-tag {
+      background: rgba(167, 139, 250, 0.15);
+      color: var(--accent2);
+    }
+
+    .model-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .model-name-ar {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 18px;
+    }
+
+    .model-desc {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .model-app {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      border-right: 3px solid;
+    }
+
+    .bert .model-app {
+      border-color: var(--accent5);
+    }
+
+    .ser .model-app {
+      border-color: var(--accent3);
+    }
+
+    .llm .model-app {
+      border-color: var(--accent2);
+    }
+
+    .model-app strong {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .bert .model-app strong {
+      color: var(--accent5);
+    }
+
+    .ser .model-app strong {
+      color: var(--accent3);
+    }
+
+    .llm .model-app strong {
+      color: var(--accent2);
+    }
+
+    /* ══ COMPANIES ══ */
+    .company-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 46px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 38px;
+      align-items: center;
+      margin-bottom: 22px;
+      transition: all 0.35s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .company-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+
+    .company-card:hover {
+      border-color: rgba(110, 231, 183, 0.18);
+      transform: translateX(-4px);
+    }
+
+    .company-card:hover::after {
+      opacity: 1;
+    }
+
+    .company-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 68px;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.1;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .company-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .company-origin {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+    }
+
+    .company-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      max-width: 580px;
+    }
+
+    .company-desc strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .company-kpi {
+      text-align: center;
+      padding: 22px 28px;
+      background: var(--surface);
+      border-radius: 12px;
+      min-width: 150px;
+      border: 1px solid var(--border);
+    }
+
+    .company-kpi-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 7px;
+    }
+
+    .company-kpi-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    /* ══ CHALLENGES ══ */
+    .challenges-section {
+      background: var(--bg-card2);
+    }
+
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .challenge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 34px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .challenge-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .ch-icon {
+      font-size: 38px;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .ch-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent4);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .ch-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .ch-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    /* ══ FUTURE ══ */
+    .future-section {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .future-section::before {
+      content: 'CX';
+      position: absolute;
+      top: 50%;
+      left: -60px;
+      transform: translateY(-50%);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 380px;
+      line-height: 1;
+      color: rgba(110, 231, 183, 0.022);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .future-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .future-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 38px 34px;
+      transition: all 0.35s;
+    }
+
+    .future-card:nth-child(1) {
+      border-top: 2px solid var(--accent);
+    }
+
+    .future-card:nth-child(2) {
+      border-top: 2px solid var(--accent2);
+    }
+
+    .future-card:nth-child(3) {
+      border-top: 2px solid var(--accent3);
+    }
+
+    .future-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .future-card .f-icon {
+      font-size: 38px;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .future-card h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+
+    .future-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .future-card .yr {
+      margin-top: 18px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .future-card:nth-child(1) .yr {
+      color: var(--accent);
+    }
+
+    .future-card:nth-child(2) .yr {
+      color: var(--accent2);
+    }
+
+    .future-card:nth-child(3) .yr {
+      color: var(--accent3);
+    }
+
+    /* ══ REFS ══ */
+    .refs-section {
+      background: var(--bg-card2);
+      padding: 80px 0;
+    }
+
+    .refs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 40px;
+    }
+
+    .refs-col h5 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+      font-weight: 600;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .refs-col ul {
+      list-style: none;
+    }
+
+    .refs-col li {
+      font-size: 13px;
+      color: var(--text-dim);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.55;
+    }
+
+    .refs-col a {
+      color: var(--accent);
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      transition: color 0.2s;
+    }
+
+    .refs-col a:hover {
+      color: var(--text);
+    }
+
+    /* ══ FOOTER ══ */
+    footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 60px 32px 36px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 60px;
+      margin-bottom: 44px;
+    }
+
+    .footer-brand .logo-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .footer-brand p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.7;
+      max-width: 460px;
+    }
+
+    .footer-links h6 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .footer-links ul {
+      list-style: none;
+    }
+
+    .footer-links li {
+      font-size: 13px;
+      color: var(--text-dim);
+      padding: 5px 0;
+    }
+
+    .footer-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      margin: 0 7px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: .35;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.35)
+      }
+    }
+
+    /* ══ FADE ANIMATIONS ══ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-up:nth-child(2) {
+      transition-delay: 0.1s;
+    }
+
+    .fade-up:nth-child(3) {
+      transition-delay: 0.2s;
+    }
+
+    .fade-up:nth-child(4) {
+      transition-delay: 0.3s;
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 1024px) {
+      .hero-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .models-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .company-card {
+        grid-template-columns: 1fr;
+      }
+
+      .company-num {
+        display: none;
+      }
+
+      .challenges-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .future-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .refs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .intro-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .churn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      section {
+        padding: 72px 0;
+      }
+
+      .challenges-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<h1 class="sr-only">التعلم العميق في قطاع الاتصالات — تقرير بحثي في مقرر Advanced Deep Learning</h1>
+  <h1 class="sr-only">تحليل مشاعر العملاء في مراكز الدعم الفني — تقرير بحثي في مقرر Advanced Deep Learning</h1>
 
-<!-- ══════════ HERO ══════════ -->
-<header class="hero">
-  <div class="hero-bar container" style="padding-right:0;padding-left:0;">
-    <span class="logo en">AI × Telecom Research</span>
-    <span style="font-family:'Space Grotesk',sans-serif;">Advanced Deep Learning · مقرر</span>
-    <span class="badge en">Research Report</span>
-  </div>
-
-  <div class="hero-center">
-    <div class="hero-eyebrow en">Deep Learning Applications in Telecommunications</div>
-    <h1>
-      الذكاء الاصطناعي
-      <span class="line2">في شبكات الاتصالات</span>
-    </h1>
-    <p class="hero-desc">
-      كيف تُحوّل تقنيات <span class="en">GNNs</span> و<span class="en">LSTMs</span> و<span class="en">GANs</span> صناعة الاتصالات — من الصيانة التنبؤية في شبكات <span class="en">5G</span> إلى الشبكات ذاتية الإدارة بحلول <span class="en">2030</span>
-    </p>
-    <div class="hero-meta">
-      <span>📡 <strong>القطاع:</strong> Telecommunications</span>
-      <span>🎓 <strong>المقرر:</strong> Advanced Deep Learning</span>
-      <span>🏛️ <strong>التخصص:</strong> الذكاء الاصطناعي والذكاء التوليدي</span>
-    </div>
-  </div>
-
-  <div class="hero-stats container" style="padding:0;">
-    <div class="hstat">
-      <div class="hstat-num en">5G</div>
-      <div class="hstat-label">الجيل الخامس يُنتج بيتابايتات يومياً تحتاج ذكاءً اصطناعياً</div>
-    </div>
-    <div class="hstat">
-      <div class="hstat-num en">30%↓</div>
-      <div class="hstat-label">خفض OPEX حقّقته Ericsson باستخدام AI في إدارة الشبكات</div>
-    </div>
-    <div class="hstat">
-      <div class="hstat-num en">99.9%</div>
-      <div class="hstat-label">استهداف المتوفرية عبر الشبكات ذاتية الإدارة (Level 5)</div>
-    </div>
-    <div class="hstat">
-      <div class="hstat-num en">2030</div>
-      <div class="hstat-label">هدف رؤية 2030 بتحويل المملكة إلى مركز رقمي للشرق الأوسط</div>
-    </div>
-  </div>
-</header>
-
-<!-- ══════════ NAV ══════════ -->
-<nav class="nav" id="nav" aria-label="التنقل الرئيسي">
-  <div class="nav-inner">
-    <span class="nav-logo en">DL × Telecom</span>
-    <ul class="nav-links">
-      <li><a href="#intro">المقدمة</a></li>
-      <li><a href="#compare">التنبؤي والتوليدي</a></li>
-      <li><a href="#models">النماذج</a></li>
-      <li><a href="#companies">الشركات</a></li>
-      <li><a href="#challenges">التحديات</a></li>
-      <li><a href="#future">المستقبل</a></li>
-      <li><a href="#refs">المراجع</a></li>
-    </ul>
-  </div>
-</nav>
-
-<!-- ══════════ INTRO ══════════ -->
-<section id="intro">
-  <div class="container">
-    <div class="section-tag"><span class="num en">01</span><span>الملخص التنفيذي</span></div>
-    <h2 class="section-title">قطاع يُشكّل العصب الرئيسي<br>للاقتصاد الرقمي العالمي</h2>
-    <p class="section-intro">
-      قطاع الاتصالات هو المنظومة المسؤولة عن تبادل المعلومات عالمياً عبر الألياف الضوئية، الأبراج الخلوية، والأقمار الصناعية. مع الانتشار الواسع لشبكات الجيل الخامس، يشهد القطاع في المملكة العصر الذهبي المدعوم برؤية 2030.
-    </p>
-
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-bottom:48px;">
-      <div>
-        <p style="font-size:17px; line-height:1.9; margin-bottom:20px; color:var(--text-muted);">
-          التحديات التقليدية للصناعة قبل عصر التعلم العميق كانت تتمحور حول <strong style="color:var(--text);">"رد الفعل" (Reactive)</strong> — أي انتظار تعطّل برج الاتصالات لإرسال فريق هندسي لإصلاحه، وصعوبة تحليل ملايين السجلات (Logs) الضخمة، والاعتماد المفرط على القواعد اليدوية في إدارة الموارد.
-        </p>
-        <p style="font-size:17px; line-height:1.9; color:var(--text-muted);">
-          ثلاثة عوامل تجعل بيانات الاتصالات بيئة مثالية للتعلم العميق: <strong style="color:var(--accent);">طوفان البيانات (Big Data)</strong> من الشبكات الضخمة، <strong style="color:var(--accent2);">طبيعة المسائل المعقدة</strong> كالتوقع باختناقات مسار بيانات معين، والحاجة لـ<strong style="color:var(--accent3);">قرارات فورية (Ultra-low Latency)</strong> في تطبيقات حساسة كالسيارات ذاتية القيادة.
-        </p>
-      </div>
-      <div class="pull-block">
-        <p>
-          خبرتي في التعلم العميق تتوافق تماماً مع طموحات المملكة في رؤية 2030 وبناء اقتصاد رقمي متين. الفرصة مهيأة لنا كمتخصصين محليين لتطوير البنية التحتية لشبكاتنا الوطنية ورفع موثوقيتها إلى مستويات الريادة العالمية بأيدٍ سعودية.
-        </p>
-        <cite>— من خاتمة التقرير البحثي</cite>
-      </div>
+  <!-- ══ HERO ══ -->
+  <header class="hero">
+    <div class="hero-bar container" style="padding-right:0;padding-left:0;">
+      <span class="logo en">Sentiment × Call Centers</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;">Advanced Deep Learning · مقرر</span>
+      <span class="badge en">Research Report</span>
     </div>
 
-    <!-- Why AI in Telecom -->
-    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:40px; margin-top:16px;">
-      <h3 style="font-size:22px; font-weight:700; color:var(--text); margin-bottom:28px;">لماذا الذكاء الاصطناعي ضروري لهذه الصناعة؟</h3>
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:24px;">
-        <div style="border-right:2px solid var(--accent); padding-right:24px;">
-          <h4 style="color:var(--accent); font-size:16px; margin-bottom:10px;">① طوفان البيانات</h4>
-          <p style="font-size:14px; color:var(--text-muted); line-height:1.7;">تُولّد الشبكات بيتابايتات من السجلات (سجلات أداء، معدلات تأخير، درجات حرارة الأجهزة) تمثّل غذاءً مثالياً لتدريب النماذج وتحليل الشذوذ إحصائياً.</p>
-        </div>
-        <div style="border-right:2px solid var(--accent2); padding-right:24px;">
-          <h4 style="color:var(--accent2); font-size:16px; margin-bottom:10px;">② طبيعة المسائل المعقدة</h4>
-          <p style="font-size:14px; color:var(--text-muted); line-height:1.7;">التنبؤ باختناق في مسار بيانات معين يتطلب فهماً لبيانات السلاسل الزمنية وطوبولوجيا الشبكة المكانية — مهام تتفوق فيها الشبكات العصبية القادرة على اكتشاف الأنماط غير الخطية.</p>
-        </div>
-        <div style="border-right:2px solid var(--accent3); padding-right:24px;">
-          <h4 style="color:var(--accent3); font-size:16px; margin-bottom:10px;">③ الحاجة للفورية</h4>
-          <p style="font-size:14px; color:var(--text-muted); line-height:1.7;">عند القطاع كابل في تطبيق حساس كالقيادة الذاتية، قد يكون الفارق بين التوجيه البديل خلال ميلي‌ثانية وخلال ثوانٍ هو الفارق بين الحياة والموت.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ COMPARE ══════════ -->
-<section id="compare" style="background:var(--bg-card2);">
-  <div class="container">
-    <div class="section-tag"><span class="num en">02</span><span>الذكاء التنبؤي مقابل التوليدي</span></div>
-    <h2 class="section-title">نوعان من الذكاء<br>يُكمّل أحدهما الآخر</h2>
-    <p class="section-intro">الفرق الجوهري بين النوعين في عالم الشبكات: الذكاء التنبؤي يحلل القراءات ليتنبأ بما سيحدث، بينما الذكاء التوليدي يبني سيناريوهات وبيانات لم تحدث بعد لدعم المهندسين.</p>
-
-    <div class="compare-grid">
-      <div class="compare-col pred">
-        <h3>الذكاء التنبؤي</h3>
-        <p class="sub en">Predictive AI (AIOps)</p>
-        <ul>
-          <li>الصيانة التنبؤية (Predictive Maintenance): تحليل السجلات الزمنية لحساسات الأجهزة للتنبؤ بتعطّل قبل أيام</li>
-          <li>اكتشاف الشذوذ (Anomaly Detection): تحديد الهجمات السيبرانية من أنماط غير مألوفة في حركة البيانات</li>
-          <li>التوجيه الديناميكي (Dynamic Routing): إعادة توجيه حزم البيانات لكل الاختناقات في الوقت الفعلي</li>
-          <li>تقليل استهلاك طاقة الأبراج عن طريق التنبؤ بأوقات الخفوض وإدخال المكونات في وضع "السكون"</li>
-        </ul>
-      </div>
-      <div class="compare-col gen">
-        <h3>الذكاء التوليدي</h3>
-        <p class="sub en">Generative AI</p>
-        <ul>
-          <li>توليد البيانات الاصطناعية (Synthetic Data): إنتاج ملايين سجلات أعطال اصطناعية لتدريب نماذج التنبؤ</li>
-          <li>التوائم الرقمية (Digital Twins): محاكاة بيئة الشبكة بأكملها افتراضياً لاختبار تغييرات التصميم</li>
-          <li>مراكز التحكم بالشبكة (NOC): LLMs تقرأ آلاف رسائل الأخطاء (Alarm Storms) وتلخّص السبب الجذري في ثوانٍ</li>
-          <li>التشفير الذكي للإشارات بدلاً من المعادلات الرياضية التقليدية — منهج DeepSig</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- comparison table -->
-    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-top:32px;">
-      <table style="width:100%; border-collapse:collapse; font-size:14px;">
-        <thead>
-          <tr style="background:var(--surface); border-bottom:1px solid var(--border);">
-            <th style="padding:16px 24px; text-align:right; color:var(--text-dim); font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; font-weight:600;">المعيار</th>
-            <th style="padding:16px 24px; text-align:center; color:var(--accent); font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; font-weight:600;">Predictive AI</th>
-            <th style="padding:16px 24px; text-align:center; color:var(--accent2); font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; font-weight:600;">Generative AI</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom:1px solid var(--border);">
-            <td style="padding:14px 24px; color:var(--text-muted);">المدخلات الرئيسية</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">بيانات تاريخية حقيقية من الشبكة</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">ضوضاء عشوائية أو نص وصفي</td>
-          </tr>
-          <tr style="border-bottom:1px solid var(--border); background:rgba(255,255,255,0.01);">
-            <td style="padding:14px 24px; color:var(--text-muted);">المخرجات</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">تنبؤ رقمي أو تصنيف</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">بيانات/نص/إشارات جديدة ومحاكاة</td>
-          </tr>
-          <tr style="border-bottom:1px solid var(--border);">
-            <td style="padding:14px 24px; color:var(--text-muted);">الهدف</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">التنبؤ بما سيحدث</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">بناء سيناريوهات افتراضية</td>
-          </tr>
-          <tr>
-            <td style="padding:14px 24px; color:var(--text-muted);">النماذج المستخدمة</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">GNNs, LSTMs, Transformers</td>
-            <td style="padding:14px 24px; text-align:center; color:var(--text-muted);">GANs, LLMs, Diffusion Models</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ MODELS ══════════ -->
-<section id="models" class="models-section">
-  <div class="container">
-    <div class="section-tag"><span class="num en">03</span><span>نماذج التعلم العميق</span></div>
-    <h2 class="section-title">أربع عائلات نماذج<br><span class="hl">تُحرّك ثورة الشبكات</span></h2>
-    <p class="section-intro">اختار هذا البحث أربع عائلات من نماذج التعلم العميق تمثّل البنى المكانية والزمنية والتوليدية، وهي جميعاً تعمل معاً لتشكيل الشبكة الذكية المستقبلية.</p>
-
-    <div class="models-grid">
-
-      <!-- GNN -->
-      <article class="model-card gnn fade-up" id="model-gnn">
-        <span class="model-icon">🕸️</span>
-        <span class="model-tag en">Graph Neural Network</span>
-        <h3 class="model-name en">GNN</h3>
-        <div class="model-name-ar">الشبكات العصبية البيانية</div>
-        <p class="model-desc">
-          شبكة الاتصالات بطبيعتها "رسم بياني" (Graph) يتكون من عُقد (Routers/Towers) وروابط (Cables/Links). النماذج التقليدية تفشل في فهم هذه الهيكلية المكانية، بينما تتألق GNNs في تحليلها. تُرسل كل عقدة "رسائل" لجيرانها لتحديث فهمها للشبكة، ثم تتنبأ بأفضل قرار لتلك العقدة.
-        </p>
-        <div class="model-app">
-          <strong>مثال تطبيقي</strong>
-          عند انقطاع كابل رئيسي، تفهم GNN العلاقة الطوبولوجية للشبكة وتتنبأ فوراً بأفضل المسارات البديلة لتوجيه حزم البيانات دون إحداث اختناقات في العقد المجاورة.
-        </div>
-      </article>
-
-      <!-- LSTM -->
-      <article class="model-card lstm fade-up" id="model-lstm">
-        <span class="model-icon">⏱️</span>
-        <span class="model-tag en">LSTM & Time-Series Transformers</span>
-        <h3 class="model-name en">LSTM</h3>
-        <div class="model-name-ar">الذاكرة طويلة-قصيرة المدى</div>
-        <p class="model-desc">
-          بيانات الحساسات والسجلات في الشبكة هي سلاسل زمنية متصلة (Time-Series Data). تُغذَّى LSTMs بقراءات مستمرة لكل ثانية (درجة الحرارة، تذبذب الإشارة، معدل الأخطاء). يتعلم النموذج النمط الطبيعي، وعندما يلاحظ الحرارة تتصاعد تدريجياً بشكل لا يمكن للبشر ملاحظته يُطلق تحذيراً بأن الوحدة الإلكترونية ستتعطل.
-        </p>
-        <div class="model-app">
-          <strong>مثال تطبيقي</strong>
-          تُعدّ LSTMs الخيار الأمثل لتطبيقات الصيانة التنبؤية. تم تغذية النموذج بقراءات مستمرة للثانية لكل ثانية، ليُطلق تحذيراً بأن الوحدة الإلكترونية ستتعطل خلال 48 ساعة — قبل أن يلاحظ أي مهندس شيئاً.
-        </div>
-      </article>
-
-      <!-- GAN -->
-      <article class="model-card gan fade-up" id="model-gan">
-        <span class="model-icon">⚡</span>
-        <span class="model-tag en">Generative Adversarial Network</span>
-        <h3 class="model-name en">GANs</h3>
-        <div class="model-name-ar">الشبكات التنافسية التوليدية</div>
-        <p class="model-desc">
-          في قطاع الاتصالات، الشبكة تعمل بشكل سليم 99.9% من الوقت، مما يخلق مشكلة "عدم توازن البيانات" (Imbalanced Data) — وبيانات الأعطال نادرة لتدريب النماذج. تقوم GANs بإنتاج ملايين سجلات الأعطال الاصطناعية التي تحاكي أنواعاً مختلفة من هيارات الشبكة.
-        </p>
-        <div class="model-app">
-          <strong>مثال تطبيقي</strong>
-          تقوم GANs بإنتاج ملايين سجلات الأعطال الاصطناعية لتدريب نماذج التنبؤ. أما LLMs فتُستخدم في غرف التحكم (NOC) لقراءة مئات رسائل الأخطاء (Alarm Storms) الناتجة عن عطل واحد، وتلخيص السبب الجذري للمهندس في ثوانٍ.
-        </div>
-      </article>
-
-      <!-- LLM -->
-      <article class="model-card llm fade-up" id="model-llm">
-        <span class="model-icon">🧠</span>
-        <span class="model-tag en">Large Language Model</span>
-        <h3 class="model-name en">LLMs</h3>
-        <div class="model-name-ar">نماذج اللغة الكبيرة</div>
-        <p class="model-desc">
-          الاستخدام الأكثر ابتكاراً لـLLMs في الاتصالات هو في غرف التحكم الشبكي (Network Operations Center). عند وقوع عطل كبير، تتدفق مئات التنبيهات في ثوانٍ — ويُعاني المهندسون من "عاصفة التنبيهات" (Alarm Storms). LLMs تحلل هذه الفوضى وتُحدّد السبب الجذري.
-        </p>
-        <div class="model-app">
-          <strong>مثال تطبيقي</strong>
-          عند حدوث عطل في كابل رئيسي يُطلق 300 تنبيه مختلف، يُحلل LLM هذه التنبيهات ويُشير للمهندس: "العطل في الكابل X بين النقطتين Y وZ — الأسباب المحتملة: انقطاع مادي أو تدهور في المعدات." كل هذا في ثوانٍ بدلاً من ساعات تحليل يدوي.
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ COMPANIES ══════════ -->
-<section id="companies" class="companies-section">
-  <div class="container">
-    <div class="section-tag"><span class="num en">04</span><span>حالات دراسية لشركات حقيقية</span></div>
-    <h2 class="section-title">ثلاث شركات تمثّل<br><span class="hl">ثلاثة مستويات مختلفة</span></h2>
-    <p class="section-intro">مورّد معدات عالمي، شركة ناشئة متخصصة بالطبقة الفيزيائية، ومشغّل اتصالات وطني — ثلاث حالات تُجسّد واقع تطبيق التعلم العميق في الصناعة.</p>
-
-    <!-- Ericsson -->
-    <div class="company-card fade-up" id="company-ericsson">
-      <div class="company-num en">01</div>
-      <div class="company-info">
-        <div class="company-name en">Ericsson</div>
-        <div class="company-origin en">Sweden · Global Vendor</div>
-        <p class="company-desc">
-          الشركة السويدية تُوفّر حزمة <span class="en"><strong>'Ericsson Operations Engine'</strong></span> التي تعتمد على الذكاء الاصطناعي لمعالجة البيانات وإدارة الشبكات. النموذج/التقنية المستخدمة: تعتمد على مزيج من التعلم العميق والتعلم المعزز لمعالجة بيانات الشبكة الحية، والتنبؤ بالأعطال الاستباقية، وإدارة طاقة الأبراج عن طريق التنبؤ بأوقات الخفوض وإدخال المكونات في وضع "السكون" (Micro-sleep) تلقائياً. <strong>النتائج المحققة:</strong> أفادت تقارير الشركة لعام 2023 أن هذه التقنيات قلّلت من حوادث انقطاع الخدمة بنسبة تصل إلى 30%، وحقّقت وفورات في استهلاك الطاقة تزيد عن 15%.
-        </p>
-      </div>
-      <div class="company-kpi">
-        <div class="company-kpi-num en">30%↓</div>
-        <div class="company-kpi-label">خفض حوادث انقطاع الخدمة</div>
-      </div>
-    </div>
-
-    <!-- DeepSig -->
-    <div class="company-card fade-up" id="company-deepsig">
-      <div class="company-num en">02</div>
-      <div class="company-info">
-        <div class="company-name en">DeepSig</div>
-        <div class="company-origin en">USA · Physical Layer Startup</div>
-        <p class="company-desc">
-          شركة أمريكية ناشئة غيّرت مفهوم هندسة الاتصالات. بدلاً من المعالجة التقليدية للإشارات بالمعادلات الرياضية، طوّرت برمجيات تُديرها شبكة عصبية بالكامل لتتعامل مع موجات الراديو. النموذج/التقنية المستخدمة: تستخدم نماذج (<span class="en">Autoencoders</span>) عميقة لفكّ تشفير الإشارات اللاسلكية وتنقيتها من الضوضاء عبر موجات الراديو. النتائج المحققة: <strong>زيادة ملحوظة في سعة القنوات اللاسلكية وتقليل استهلاك طاقة أجهزة المعالجة الأساسية (<span class="en">Baseband</span>)</strong>، وقد تم دمج تقنياتها مؤخراً في أجهزة 5G المفتوحة (O-RAN).
-        </p>
-      </div>
-      <div class="company-kpi">
-        <div class="company-kpi-num en">O-RAN</div>
-        <div class="company-kpi-label">دمج التقنيات في أجهزة 5G المفتوحة</div>
-      </div>
-    </div>
-
-    <!-- stc -->
-    <div class="company-card fade-up" id="company-stc">
-      <div class="company-num en">03</div>
-      <div class="company-info">
-        <div class="company-name en">stc</div>
-        <div class="company-origin>en">Saudi Arabia · National Operator</div>
-        <p class="company-desc">
-          مجموعة stc تقود التحول الرقمي محلياً عبر استراتيجيتها (DARE). تدير الشركة أحد أكثر مراكز عمليات الشبكة (NOC) تطوراً، وتوظّف الذكاء الاصطناعي لمعالجة البيانات الضخمة المستخرجة من شبكاتها. النموذج/التقنية المستخدمة: توظّف النماذج التنبؤية للتحليل المستمر للألياف البصرية ومحطات الإرسال، والتخصيص الديناميكي لسعات الجيل الخامس أثناء المواسم المليونية (كموسم الحج)، حيث تعيد توجيه السعات استباقياً للمناطق المزدحمة. <strong>النتائج المحققة:</strong> الحفاظ على استمرارية الخدمة وتقليل أوقات الانقطاع (MTTR) بشكل شبه كامل في بيئات عالية الكثافة، مما ساهم في تصدّر المملكة مؤشرات الموثوقية عالمياً.
-        </p>
-      </div>
-      <div class="company-kpi">
-        <div class="company-kpi-num en">DARE</div>
-        <div class="company-kpi-label">استراتيجية التحول الرقمي الوطنية</div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ══════════ CHALLENGES ══════════ -->
-<section id="challenges" class="challenges-section">
-  <div class="container">
-    <div class="section-tag"><span class="num en">05</span><span>التحديات والمخاطر</span></div>
-    <h2 class="section-title">ما لا تقوله الشركات<br>عن الذكاء الاصطناعي</h2>
-    <p class="section-intro">رغم الإمكانات الواعدة، فإن دمج التعلم العميق في بنية تحتية حرجة كشبكات الاتصالات يصطدم بتحديات جوهرية لا يمكن تجاهلها.</p>
-
-    <div class="challenges-grid">
-
-      <div class="challenge-card fade-up" id="ch-drift">
-        <span class="ch-icon">🌊</span>
-        <div class="ch-num en">Challenge · 01</div>
-        <h4 class="ch-title">انجراف المفاهيم<br><span class="en" style="font-size:16px;color:var(--text-dim);">Concept Drift</span></h4>
-        <p class="ch-desc">
-          التحدي الأبرز تقنياً. أنماط استخدام الشبكة تتغير باستمرار — قبل كأس العالم، أثناءه، وبعده. النموذج الذي تدرّب على بيانات عام مضى قد يصبح غير دقيق اليوم، مما يوجب إعادة التدريب المستمر. هذا يستهلك موارد حوسبة هائلة ويُعقّد دورة حياة النموذج.
-        </p>
-      </div>
-
-      <div class="challenge-card fade-up" id="ch-latency">
-        <span class="ch-icon">⏳</span>
-        <div class="ch-num en">Challenge · 02</div>
-        <h4 class="ch-title">زمن الاستجابة<br><span class="en" style="font-size:16px;color:var(--text-dim);">Latency Constraints</span></h4>
-        <p class="ch-desc">
-          لمعالجة البيانات عبر نماذج ضخمة في سحابة مركزية قد يستغرق أجزاء من الثانية — وهو وقت قاتل في تطبيقات القيادة الذاتية أو الجراحة عن بُعد. هذا يدفع نحو نشر نماذج أصغر على الحافة (Edge AI)، لكنه يُقلّص دقة التنبؤ.
-        </p>
-      </div>
-
-      <div class="challenge-card fade-up" id="ch-explainability">
-        <span class="ch-icon">🔍</span>
-        <div class="ch-num en">Challenge · 03</div>
-        <h4 class="ch-title">قابلية التفسير<br><span class="en" style="font-size:16px;color:var(--text-dim);">Explainability</span></h4>
-        <p class="ch-desc">
-          إذا قرّر نموذج التعلم العميق عزل مسار رئيسي لمنع هيار الشبكة، وتسبّب في قطع الاتصال عن مستشفى، من المسؤول؟ الطبيعة المبهمة (Black-box) للنماذج تجعل المهندسين يتردّدون في الثقة الكاملة بها.
-        </p>
-      </div>
-
-      <div class="challenge-card fade-up" id="ch-privacy">
-        <span class="ch-icon">🔒</span>
-        <div class="ch-num en">Challenge · 04</div>
-        <h4 class="ch-title">الخصوصية والتنظيم<br><span class="en" style="font-size:16px;color:var(--text-dim);">Privacy & Regulation</span></h4>
-        <p class="ch-desc">
-          تحليل حزم البيانات (Packet Inspection) لتدريب النماذج يمرّ بخط رفيع مع قوانين خصوصية المستخدمين و"حيادية الشبكة" (Net Neutrality). في المملكة، تتطلّب لوائح هيئة الاتصالات (CST) وهيئة SDAIA سيادة البيانات، مما يعني عدم جواز إرسال سجلات البنية التحتية لمعالجتها في خوادم خارج المملكة.
-        </p>
-      </div>
-
-      <div class="challenge-card fade-up" id="ch-imbalance">
-        <span class="ch-icon">⚖️</span>
-        <div class="ch-num en">Challenge · 05</div>
-        <h4 class="ch-title">اختلال البيانات<br><span class="en" style="font-size:16px;color:var(--text-dim);">Imbalanced Data</span></h4>
-        <p class="ch-desc">
-          الشبكة تعمل بشكل سليم 99.9% من الوقت، مما يخلق مشكلة "عدم توازن البيانات" — وبيانات الأعطال نادرة جداً لتدريب النماذج. هذا هو الداعي الرئيسي لاستخدام GANs لتوليد بيانات اصطناعية، لكن التحدي يبقى في ضمان واقعية هذه البيانات.
-        </p>
-      </div>
-
-      <div class="challenge-card fade-up" id="ch-infra">
-        <span class="ch-icon">🏗️</span>
-        <div class="ch-num en">Challenge · 06</div>
-        <h4 class="ch-title">البنية التحتية الحرجة<br><span class="en" style="font-size:16px;color:var(--text-dim);">Critical Infrastructure</span></h4>
-        <p class="ch-desc">
-          نشر نموذج خاطئ على شبكة اتصالات تخدم ملايين المستخدمين لا يمكن مقارنته بخطأ في تطبيق التجارة الإلكترونية. أي خطأ قد يُكلّف البلاد اقتصادياً وبشرياً. هذا يستوجب عملية اختبار وتدرّج دقيقة للغاية قبل النشر الكامل.
-        </p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ FUTURE ══════════ -->
-<section id="future" class="future-section">
-  <div class="container">
-    <div class="section-tag"><span class="num en">06</span><span>المستقبل المتوقع</span></div>
-    <h2 class="section-title">ثلاثة تحوّلات قادمة<br>خلال خمس سنوات</h2>
-    <p class="section-intro">تتجه الصناعة بحلول 2030 نحو تحوّلات جوهرية — أهمها للمتخصصين السعوديين تحوّل المملكة إلى مختبر إقليمي للشبكات الإدراكية (Cognitive Networks).</p>
-
-    <div class="future-cards">
-
-      <div class="future-card fade-up" id="future-autonomous">
-        <span class="f-icon">🤖</span>
-        <h4>الشبكات ذاتية الإدارة بالكامل<br><span class="en" style="font-weight:400;font-size:17px;color:var(--accent);">Autonomous Networks — Level 5</span></h4>
-        <p>
-          التحوّل الأول هو الوصول إلى "الشبكات ذاتية الإدارة بالكامل" (Autonomous Networks - Level 5)؛ حيث تكتشف الشبكة أعطالها، وتعيد توجيه البيانات، وتُصلح لنفسها برمجياً دون تدخّل بشري. هذا ليس خيالاً علمياً — Ericsson وHuawei يعمالن عليه فعلياً اليوم.
-        </p>
-        <div class="yr">2026 — 2028 · في الأفق</div>
-      </div>
-
-      <div class="future-card fade-up" id="future-6g">
-        <span class="f-icon">📡</span>
-        <h4>الجيل السادس المدعوم بالذكاء الاصطناعي<br><span class="en" style="font-weight:400;font-size:17px;color:var(--accent2);">AI-Native 6G</span></h4>
-        <p>
-          على عكس 5G حيث أُضيف الذكاء الاصطناعي كطبقة إدارة عليا، ستُدمَج خوارزميات التعلم العميق في تصميم موجات الراديو وبروتوكولات الاتصال الفيزيائية للجيل القادم. هذا ما تُقدّمه DeepSig اليوم كمعاينة لعالم 6G.
-        </p>
-        <div class="yr">2030 · الأفق المستهدف</div>
-      </div>
-
-      <div class="future-card fade-up" id="future-ksa">
-        <span class="f-icon">🇸🇦</span>
-        <h4>المملكة مختبراً إقليمياً للشبكات الإدراكية<br><span class="en" style="font-weight:400;font-size:17px;color:var(--accent3);">Cognitive Networks Hub</span></h4>
-        <p>
-          مشاريع عملاقة مثل THE LINE في نيوم تُصمَّم لتعمل بنيتها التحتية التحتية بالكامل عبر التوائم الرقمية والذكاء الاصطناعي، مما يفتح آفاقاً بحثية ووظيفية ضخمة للكوادر السعودية. فرصة استثنائية للمتخصصين المحليين.
-        </p>
-        <div class="yr">رؤية 2030 · مستمر</div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ REFERENCES ══════════ -->
-<section id="refs" class="refs-section">
-  <div class="container">
-    <div class="section-tag"><span class="num en">07</span><span>المراجع</span></div>
-    <h2 class="section-title" style="margin-bottom:48px;">مصادر البحث<br>والمراجع العلمية</h2>
-
-    <div class="refs-grid">
-      <div class="refs-col">
-        <h5>الأوراق العلمية</h5>
-        <ul>
-          <li>Boutaba, R., et al. (2018). A comprehensive survey on machine learning for networking. <span class="en" style="font-size:12px;">Journal of Internet Services and Applications.</span></li>
-          <li>Mao, B., et al. (2022). AI-based Proactive Maintenance and Network Optimization in 5G and Beyond. <span class="en" style="font-size:12px;">IEEE Communications Surveys & Tutorials.</span></li>
-          <li>Jiang, W. (2023). Graph Neural Networks in Telecommunication Networks: Routing, Resource Allocation, and Beyond. <span class="en" style="font-size:12px;">arXiv preprint.</span></li>
-        </ul>
-      </div>
-      <div class="refs-col">
-        <h5>التقارير الصناعية</h5>
-        <ul>
-          <li>Ericsson (2024–2025). Cognitive Networks and AI: Ericsson Mobility Report.</li>
-          <li>GSMA Intelligence (2024). Generative AI in Telecoms: Use cases and future trajectory.</li>
-          <li>هيئة الاتصالات والفضاء والتقنية (CST) (2023). تقرير قطاع الاتصالات والتقنية في المملكة العربية السعودية.</li>
-        </ul>
-      </div>
-      <div class="refs-col">
-        <h5>المواقع والمصادر الرسمية</h5>
-        <ul>
-          <li>Telecoms.com (2025). How Operators are using AI for Zero-Touch Provisioning.</li>
-          <li><a href="https://www.deepsig.ai" target="_blank" rel="noopener">DeepSig Official Website ↗</a></li>
-          <li><a href="https://www.ericsson.com/en/ai" target="_blank" rel="noopener">Ericsson AI ↗</a></li>
-          <li><a href="https://www.stc.com.sa" target="_blank" rel="noopener">STC Group — DARE Strategy ↗</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ FOOTER ══════════ -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <span class="logo-text en">DL × Telecom Research</span>
-      <p>
-        تقرير بحثي في مقرر <span class="en">Advanced Deep Learning</span> يستعرض تطبيقات الذكاء الاصطناعي والتعلم العميق في قطاع الاتصالات والشبكات الذكية — مع التركيز على التنبؤي والتوليدي وحالات دراسية من شركات <span class="en">Ericsson</span> و<span class="en">DeepSig</span> ومجموعة <span class="en">stc</span>. جميع الإحصاءات والحالات الدراسية موثّقة من مصادر علمية وصناعية حقيقية.
+    <div class="hero-center">
+      <div class="hero-eyebrow en">NLP & Speech Emotion Recognition in Telecom</div>
+      <h1>
+        تحليل مشاعر العملاء
+        <span class="line2">في مراكز الدعم الفني</span>
+      </h1>
+      <p class="hero-desc">
+        كيف يُحوّل <span class="en">التعلم العميق</span> مراكز الاتصال من مجرد "مركز تكلفة" إلى "منصة استراتيجية" تُحلّل
+        مشاعر العميل لحظةً بلحظة — وتمنع تسرّبه قبل أن يُغلق الخط
       </p>
+      <div class="hero-meta">
+        <span>📞 <strong>الموضوع:</strong> تحليل المشاعر في مراكز الدعم</span>
+        <span>🎓 <strong>المقرر:</strong> Advanced Deep Learning</span>
+        <span>🧠 <strong>التقنيات:</strong> NLP · SER · LLMs</span>
+      </div>
     </div>
-    <div class="footer-links">
-      <h6>روابط سريعة</h6>
-      <ul>
-        <li><a href="#intro">الملخص التنفيذي</a></li>
+
+    <div class="hero-stats container" style="padding:0;">
+      <div class="hstat">
+        <div class="hstat-num en">5×</div>
+        <div class="hstat-label">تكلفة استقطاب عميل جديد مقارنةً بالاحتفاظ بالحالي</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num en">100%</div>
+        <div class="hstat-label">من المكالمات تُحلَّل آلياً بدلاً من 10% يدوياً سابقاً</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num en">Real<br>Time</div>
+        <div class="hstat-label">تدخّل فوري عند اكتشاف غضب العميل أثناء المكالمة</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num en">2030</div>
+        <div class="hstat-label">هدف المملكة: الريادة الرقمية وتحسين جودة الخدمات</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ NAV ══ -->
+  <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+    <div class="nav-inner">
+      <span class="nav-logo en">DL × CX Research</span>
+      <ul class="nav-links">
+        <li><a href="#intro">المقدمة</a></li>
         <li><a href="#compare">التنبؤي والتوليدي</a></li>
-        <li><a href="#models">نماذج التعلم العميق</a></li>
-        <li><a href="#companies">الحالات الدراسية</a></li>
+        <li><a href="#models">النماذج</a></li>
+        <li><a href="#companies">الشركات</a></li>
         <li><a href="#challenges">التحديات</a></li>
         <li><a href="#future">المستقبل</a></li>
         <li><a href="#refs">المراجع</a></li>
       </ul>
     </div>
-  </div>
+  </nav>
 
-  <div class="footer-bottom">
-    <span>
-      <span class="dot"></span>
-      مقرر Advanced Deep Learning · الذكاء الاصطناعي والذكاء الاصطناعي التوليدي في قطاع الاتصالات والشبكات الذكية
-    </span>
-    <span class="en">Telecommunications · 2025 · Built with AI Tools</span>
-  </div>
-</footer>
+  <!-- ══ INTRO ══ -->
+  <section id="intro">
+    <div class="container">
+      <div class="section-tag"><span class="num en">01</span><span>الملخص التنفيذي</span></div>
+      <h2 class="section-title">مراكز الدعم الفني:<br><span class="hl">من مركز تكلفة إلى أصل استراتيجي</span></h2>
+      <p class="section-intro">
+        في قطاع الاتصالات شديد التنافسية، يُعدّ "تسرّب العملاء" (Customer Churn) الهاجس الأكبر للشركات — إذ تشير
+        التقارير إلى أن تكلفة استقطاع عميل جديد تفوق الاحتفاظ بالحالي بخمسة أضعاف، وغالباً ما يُتّخذ قرار المغادرة بناءً
+        على تجربة دعم فنّي سيّئة واحدة.
+      </p>
 
-<script>
-  // ── Scroll animation ──
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
+      <div class="intro-cols">
+        <div>
+          <p style="font-size:17px;line-height:1.9;margin-bottom:20px;color:var(--text-muted);">
+            في قطاع الاتصالات، لا تنتهي العلاقة ببيع شريحة اتصال أو خدمة إنترنت، بل تبدأ من هناك. مراكز الدعم الفني هي
+            <strong style="color:var(--text);">خط الدفاع الأول</strong> للشركات؛ فهي تستقبل ملايين المحادثات يومياً، مما
+            يجعلها أضخم مولّد للبيانات غير المهيكلة (الصوتية والنصية).
+          </p>
+          <p style="font-size:17px;line-height:1.9;margin-bottom:20px;color:var(--text-muted);">
+            تاريخياً، كانت تُعتبر هذه المراكز "مركز تكلفة" (Cost Center)، لكنها اليوم، وبفضل تقنيات الذكاء الاصطناعي،
+            تحوّلت إلى الأداة الاستراتيجية الأولى <strong style="color:var(--text);">للحفاظ على الإيرادات عبر ضمان رضا
+              العميل ومنع تسرّبه</strong>.
+          </p>
+
+          <div class="churn-row">
+            <div class="churn-item">
+              <div class="ch-label en">Problem</div>
+              <h4>التحليل التقليدي القاصر</h4>
+              <p>الاستبيانات البعدية "رجعية" (تأتي متأخرة) ونسبة الاستجابة ضعيفة جداً، فضلاً عن مراقبة جودة يدوية لا
+                تتجاوز 10% من المكالمات.</p>
+            </div>
+            <div class="churn-item">
+              <div class="ch-label en">Solution</div>
+              <h4>تحليل المشاعر بالتعلم العميق</h4>
+              <p>تحليل 100% من المكالمات آلياً وفورياً، مع التدخّل اللحظي (Real-time Intervention) عند رصد غضب العميل
+                لمنع المغادرة قبل إغلاق الخط.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="pull-block">
+            <p>
+              طالما نُظر إلى مراكز الدعم الفني كعبء تشغيلي تمتلئ بشكاوى العملاء المستمرة. لكن من خلال هذا التقرير
+              البحثي، أدركتُ أن تقنيات التعلم العميق قد حوّلت هذه المراكز إلى أهم "منصة استراتيجية" للحفاظ على ولاء
+              العملاء وحماية إيرادات الشركة. تحليل لهجة صوت العميل واكتشاف غضبه وتداركُ الموقف قبل خسارته يضمن تجربة
+              مستخدم خالية من الاحتكاك.
+            </p>
+            <cite>— من خاتمة التقرير البحثي</cite>
+          </div>
+
+          <div class="why-box" style="margin-top:24px;">
+            <h3>لماذا هذا القطاع بيئة مثالية للذكاء الاصطناعي؟</h3>
+            <div class="why-items">
+              <div class="why-item">
+                <span class="wi-icon">🎙️</span>
+                <div class="wi-body">
+                  <h4>بيانات صوتية ونصية هائلة</h4>
+                  <p>مراكز الدعم تُنتج ملايين التسجيلات والمحادثات يومياً — غذاء مثالي لنماذج NLP وSpeech Emotion
+                    Recognition.</p>
+                </div>
+              </div>
+              <div class="why-item">
+                <span class="wi-icon">💬</span>
+                <div class="wi-body">
+                  <h4>تعقيد لغوي ولهجي</h4>
+                  <p>العملاء يستخدمون اللهجات العامية والسخرية والتعابير الضمنية — مسائل تفوق فيها الشبكات العصبية على
+                    الكلمات المفتاحية التقليدية.</p>
+                </div>
+              </div>
+              <div class="why-item">
+                <span class="wi-icon">⚡</span>
+                <div class="wi-body">
+                  <h4>الحاجة للقرار الفوري</h4>
+                  <p>التدخّل بعد انتهاء المكالمة لا قيمة له — يجب الكشف عن الغضب في اللحظة ذاتها لمنع قرار المغادرة.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ COMPARE ══ -->
+  <section id="compare" class="compare-section">
+    <div class="container">
+      <div class="section-tag"><span class="num en">02</span><span>الذكاء التنبؤي مقابل التوليدي</span></div>
+      <h2 class="section-title">دورَان مختلفان<br>يكمّل أحدهما الآخر</h2>
+      <p class="section-intro">في مراكز الدعم، الذكاء التنبؤي يكتشف المشاعر ويصنّفها، بينما الذكاء التوليدي يتجاوز مرحلة
+        "الاكتشاف" ليصل إلى "الاحتواء".</p>
+
+      <div class="compare-cols">
+        <div class="compare-col pred">
+          <h3>الذكاء التنبؤي</h3>
+          <p class="sub en">Predictive AI — Detection & Classification</p>
+          <ul>
+            <li>تحليل نبرة الصوت (Acoustic Analysis): اكتشاف التوتر أو الغضب من طبقة صوت المتصل فيزيائياً</li>
+            <li>التوجيه الذكي للمشاعر (Sentiment-based Routing): إذا بدأ العميل المحادثة النصية بكلمات حادة، يقوم النظام
+              بتصنيف الحالة وتخطّي الردّ الآلي، محوّلاً العميل فوراً لموظف بشري</li>
+            <li>تحليل شامل وفوري: بدلاً من فحص 10% من المكالمات يدوياً لمراقبة الجودة، يتم تحليل 100% من المكالمات آلياً
+            </li>
+            <li>رصد الاحباط والتصعيد: إشارات مبكرة تُنبّه المشرف لاتخاذ إجراء فوري</li>
+          </ul>
+        </div>
+        <div class="compare-col gen">
+          <h3>الذكاء التوليدي</h3>
+          <p class="sub en">Generative AI — Assist & Summarize</p>
+          <ul>
+            <li>المساعد الذكي للموظف (Agent Copilot): يستمع النموذج للمكالمة الحية ويقترح على شاشة الموظف عبارات تعاطفية
+              وردوداً مناسبة للسياسات</li>
+            <li>التلخيص الآلي (Call Summarization): توليد ملخّص لشكوى العميل وحفظه آلياً في نظام (CRM) فور إغلاق الخط،
+              مما يوفّر دقائق ثمينة من وقت الموظف</li>
+            <li>اقتراح عروض الاحتفاظ: بناءً على شدّة غضب العميل ذي القيمة العالية، يقترح النظام خصماً أو عرضاً تعويضياً
+              مباشرة للموظف</li>
+            <li>RAG للسياسات: ربط LLM بقواعد الشركة لتقديم اقتراح ملائم وفق السياسة الداخلية</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="compare-table">
+        <table>
+          <thead>
+            <tr>
+              <th>المعيار</th>
+              <th>Predictive AI</th>
+              <th>Generative AI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>المدخلات</td>
+              <td>صوت وكلمات العميل الفعلية</td>
+              <td>سياق المحادثة + قواعد الشركة</td>
+            </tr>
+            <tr>
+              <td>المخرجات</td>
+              <td>تصنيف المشاعر + تنبيه فوري</td>
+              <td>نص مقترح + ملخّص + عرض احتفاظ</td>
+            </tr>
+            <tr>
+              <td>التوقيت</td>
+              <td>أثناء المكالمة (Real-time)</td>
+              <td>أثناء وبعد المكالمة</td>
+            </tr>
+            <tr>
+              <td>الهدف النهائي</td>
+              <td>الكشف والتصنيف والتوجيه</td>
+              <td>الاحتواء والاحتفاظ بالعميل</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ MODELS ══ -->
+  <section id="models">
+    <div class="container">
+      <div class="section-tag"><span class="num en">03</span><span>نماذج التعلم العميق</span></div>
+      <h2 class="section-title">ثلاث عائلات نماذج<br><span class="hl">تُحلّل الكلام والمشاعر</span></h2>
+      <p class="section-intro">يعتمد تحليل المشاعر بدقة على نماذج قادرة على التقاط الإشارات اللغوية والصوتية المعقدة —
+        من فهم السياق ثنائي الاتجاه، إلى رصد التذبذب في الصوت، إلى استيعاب سياق محادثة كاملة دامت 15 دقيقة.</p>
+
+      <div class="models-grid">
+
+        <!-- BERT -->
+        <article class="model-card bert fade-up" id="model-bert">
+          <span class="model-icon">📖</span>
+          <span class="model-tag en">Transformers & BERT</span>
+          <h3 class="model-name en">BERT / AraBERT</h3>
+          <div class="model-name-ar">المحوّلات ثنائية الاتجاه</div>
+          <p class="model-desc">
+            الأساس في معالجة شكاوى العملاء النصية (Live Chat & Tickets). نموذج BERT يقرأ النص في كلا الاتجاهين لفهم
+            السياق العميق، بدلاً من مجرد البحث عن كلمات مفتاحية. يفهم عبارة "لن أقطع من أمس" ويُصنّفها كحالة استياء
+            تتطلّب حلاً عاجلاً — لا مجرد معلومة.
+          </p>
+          <div class="model-app">
+            <strong>مثال تطبيقي</strong>
+            تستخدم شركات الاتصالات في المنطقة نماذج معدّلة مثل <span class="en">AraBERT</span> لفهم الشكاوى المكتوبة
+            باللهجات العامية. النموذج يفهم عبارة "ما شاء الله، أسرع إنترنت، الصفحة تنتح في ربع ساعة!" ويُصنّفها كحالة
+            استياء تتطلّب حلاً عاجلاً.
+          </div>
+        </article>
+
+        <!-- SER -->
+        <article class="model-card ser fade-up" id="model-ser">
+          <span class="model-icon">🎙️</span>
+          <span class="model-tag en">Speech Emotion Recognition</span>
+          <h3 class="model-name en">SER — CNN + LSTM</h3>
+          <div class="model-name-ar">التعرّف على المشاعر من الصوت</div>
+          <p class="model-desc">
+            العميل قد يستخدم كلمات مهذّبة لكن بنبرة غاضبة (ما لا تكتشفه النماذج النصية). نماذج SER تدمج بين الشبكات
+            الالتفافية (CNN) لاستخراج الخصائص الصوتية اللحظية والشبكات ذات الذاكرة (LSTM) لفهم التتابع الزمني لنبرة
+            الصوت.
+          </p>
+          <div class="model-app">
+            <strong>مثال تطبيقي</strong>
+            يُلاحظ النموذج ارتفاعاً مفاجئاً وتذبذباً في حدة صوت المتصل، فيُظهر تنبيهاً باللون الأحمر للموظف والمشرف
+            لتدارك الموقف. هذا يعمل حتى عندما يقول العميل بأدب: "لا بأس، شكراً" — بينما نبرته تكشف غضباً حقيقياً.
+          </div>
+        </article>
+
+        <!-- LLM -->
+        <article class="model-card llm fade-up" id="model-llm">
+          <span class="model-icon">🤖</span>
+          <span class="model-tag en">Large Language Models</span>
+          <h3 class="model-name en">LLMs — RAG</h3>
+          <div class="model-name-ar">نماذج اللغة الكبيرة + الاسترجاع</div>
+          <p class="model-desc">
+            هذه النماذج تستطيع استيعاب سياق محادثة مدّتها 15 دقيقة وتقديم مساعدة فورية. تُربط بقواعد الشركة عبر تقنية
+            RAG — فإذا غضب العميل بسبب خطأ بالفاتورة، يولّد النموذج اقتراحاً للموظف بناءً على سياسة التعويضات الداخلية.
+          </p>
+          <div class="model-app">
+            <strong>مثال تطبيقي</strong>
+            يتم ربط <span class="en">LLM</span> بقواعد الشركة (تقنية <span class="en">RAG</span>). إذا غضب العميل بسبب
+            خطأ بالفاتورة، يُولّد النموذج اقتراحاً للموظف: "النظام يتيح لك تقديم خصم 15% كتعويض لامتصاص غضب العميل،
+            اقترح عليه هذا العرض."
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ COMPANIES ══ -->
+  <section id="companies">
+    <div class="container">
+      <div class="section-tag"><span class="num en">04</span><span>حالات دراسية لشركات حقيقية</span></div>
+      <h2 class="section-title">ثلاث شركات تُجسّد<br><span class="hl">واقع تطبيق الذكاء الاصطناعي</span></h2>
+      <p class="section-intro">مزوّد منصة سحابية عالمي، مشغّل اتصالات بريطاني رائد، وشركة اتصالات وطنية سعودية — ثلاث
+        حالات تمثّل ثلاثة مستويات من النضج التقني في مجال تحليل تجربة العملاء.</p>
+
+      <!-- Google Cloud CCAI -->
+      <div class="company-card fade-up" id="company-google">
+        <div class="company-num en">01</div>
+        <div class="company-info">
+          <div class="company-name en">Google Cloud — CCAI</div>
+          <div class="company-origin en">USA · Cloud Platform · منصة سحابية</div>
+          <p class="company-desc">
+            تُقدّم Google منصة <span class="en"><strong>Contact Center AI (CCAI)</strong></span> المخصصة لمراكز دعم
+            الشركات، والتي تتضمن ميزة تحليل المشاعر الفوري (Live Sentiment Analysis) أثناء المكالمة.
+            <br><br>
+            <strong>النتائج المحققة:</strong> يُظهر للموظف مؤشر مرئي يتغيّر لونه من الأخضر إلى الأحمر بناءً على غضب
+            المتصل. هذا يمنح الموظف ملاحظات فورية لتكييف لهجته، مما أسهم في خفض أوقات معالجة المكالمات وتقليل نسب تصعيد
+            الشكاوى للإدارة العليا. كما يُتيح تحليل مشاعر العميل تاريخياً لتحديد أبرز نقاط الاحتكاك في رحلة الخدمة.
+          </p>
+        </div>
+        <div class="company-kpi">
+          <div class="company-kpi-num en">Live</div>
+          <div class="company-kpi-label">تحليل مشاعر فوري أثناء المكالمة</div>
+        </div>
+      </div>
+
+      <!-- Vodafone TOBi -->
+      <div class="company-card fade-up" id="company-vodafone">
+        <div class="company-num en">02</div>
+        <div class="company-info">
+          <div class="company-name en">Vodafone — TOBi</div>
+          <div class="company-origin en">UK · Global Operator · مشغّل اتصالات عالمي</div>
+          <p class="company-desc">
+            طبّقت Vodafone العالمية مساعدها الذكي <span class="en"><strong>TOBi</strong></span> المعتمد على معالجة اللغة
+            الطبيعية (NLP) للتعامل مع ملايين استفسارات الدعم الفني النصية.
+            <br><br>
+            <strong>النتائج المحققة:</strong> تم تدريب النظام على اكتشاف الإحباط (Frustration Detection). بمجرد أن
+            يستشعر النظام أن مشاعر العميل سلبية ومتصاعدة، يقوم بعملية تسليم سلسة (Smart Handoff) للمحادثة إلى وكيل بشري،
+            مع تزويده بملخّص لمشاعر العميل السابقة — مما أنقذ الشركة من خسارة آلاف العملاء.
+          </p>
+        </div>
+        <div class="company-kpi">
+          <div class="company-kpi-num en">Smart<br>Handoff</div>
+          <div class="company-kpi-label">تسليم ذكي للوكيل البشري عند الإحباط</div>
+        </div>
+      </div>
+
+      <!-- stc -->
+      <div class="company-card fade-up" id="company-stc">
+        <div class="company-num en">03</div>
+        <div class="company-info">
+          <div class="company-name en">مجموعة stc</div>
+          <div class="company-origin en">Saudi Arabia · National Operator · مشغّل وطني</div>
+          <p class="company-desc">
+            كجزء من التركيز الاستراتيجي على تجربة العميل وحل المشكلات بدقة، وظّفت stc خوارزميات <span
+              class="en"><strong>NLP</strong></span> لتحليل الشكاوى ومشاعر العملاء الواردة لمراكز الدعم الفني ومنصات
+            التواصل.
+            <br><br>
+            <strong>النتائج المحققة:</strong> تم تدريب النماذج على استيعاب اللهجات السعودية الدارجة بعالية عالية. يُتيح
+            ذلك للشركة التصنيف الدقيق للمشاعر، وتحديد الانزعاج الجماعي (مثل شكاوى مجمّعة في منطقة معينة) للتدخّل
+            الاستباقي قبل تفاقم الأزمة.
+          </p>
+        </div>
+        <div class="company-kpi">
+          <div class="company-kpi-num en">NLP</div>
+          <div class="company-kpi-label">تحليل اللهجة السعودية الدارجة بدقة عالية</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ CHALLENGES ══ -->
+  <section id="challenges" class="challenges-section">
+    <div class="container">
+      <div class="section-tag"><span class="num en">05</span><span>التحديات والمخاطر</span></div>
+      <h2 class="section-title">ما تخفيه الإعلانات<br>عن تحليل المشاعر</h2>
+      <p class="section-intro">رغم الإمكانات الواعدة، فإن تحليل مشاعر العملاء يواجه تحديات تقنية وأخلاقية وتنظيمية
+        حقيقية لا يمكن تجاهلها.</p>
+
+      <div class="challenges-grid">
+
+        <div class="challenge-card fade-up" id="ch-sarcasm">
+          <span class="ch-icon">😏</span>
+          <div class="ch-num en">Challenge · 01</div>
+          <h4 class="ch-title">السخرية وصعوبة السياق<br><span class="en"
+              style="font-size:15px;color:var(--text-dim);">Sarcasm Detection</span></h4>
+          <p class="ch-desc">
+            التحدي الأكبر لعمليات معالجة اللغة (NLP). عندما يكتب العميل: "ما شاء الله، أسرع إنترنت، الصفحة تنتح في ربع
+            ساعة!" — قد تخدع النماذج السطحية وتُصنّفها كمشاعر إيجابية لوجود كلمات مدح، مما يبرز أهمية الفهم السياقي
+            العميق.
+          </p>
+        </div>
+
+        <div class="challenge-card fade-up" id="ch-noise">
+          <span class="ch-icon">🔊</span>
+          <div class="ch-num en">Challenge · 02</div>
+          <h4 class="ch-title">الضوضاء البيئية<br><span class="en"
+              style="font-size:15px;color:var(--text-dim);">Background Noise</span></h4>
+          <p class="ch-desc">
+            العميل قد يتصل من شارع مزدحم أو مطار صاخب، مما يُضعف شبكات (CNN) المعنية بتحليل الصوت. التحدي يكمن في فصل
+            إشارة المشاعر الحقيقية عن ضوضاء البيئة المحيطة — وهو مجال بحثي نشط حتى اليوم.
+          </p>
+        </div>
+
+        <div class="challenge-card fade-up" id="ch-explainability">
+          <span class="ch-icon">⚖️</span>
+          <div class="ch-num en">Challenge · 03</div>
+          <h4 class="ch-title">الخصوصية وقابلية التفسير<br><span class="en"
+              style="font-size:15px;color:var(--text-dim);">Ethics & Explainability</span></h4>
+          <p class="ch-desc">
+            تحليل "الحالة النفسية" للعميل وتخزينها يُثير تساؤلات حول الخصوصية وموافقة المستخدم. هل يُوافق العميل صراحةً
+            على أن انفعالاته يتم قياسها وتقييمها؟ وما هي مخاطر التحيّز الخوارزمي في تصنيف لكنة ثقافية أو لهجة معينة
+            كـ"عدوانية" بشكل خاطئ؟
+          </p>
+        </div>
+
+        <div class="challenge-card fade-up" id="ch-pdpl">
+          <span class="ch-icon">🔐</span>
+          <div class="ch-num en">Challenge · 04</div>
+          <h4 class="ch-title">نظام PDPL السعودي<br><span class="en" style="font-size:15px;color:var(--text-dim);">Data
+              Localization</span></h4>
+          <p class="ch-desc">
+            يفرض نظام حماية البيانات الشخصية (PDPL) في المملكة قيوداً صارمة على معالجة البيانات الحساسة كالمكالمات
+            الصوتية والمحادثات. لا يُسمح لشركات الاتصالات برفع وتسريب تسجيلات مكالمات المواطنين لمعالجتها في خوادم
+            سحابية خارجية، مما يحتّم عليها بناء واستضافة النماذج محلياً (Data Localization).
+          </p>
+        </div>
+
+        <div class="challenge-card fade-up" id="ch-dialect">
+          <span class="ch-icon">🗣️</span>
+          <div class="ch-num en">Challenge · 05</div>
+          <h4 class="ch-title">تنوّع اللهجات العربية<br><span class="en"
+              style="font-size:15px;color:var(--text-dim);">Arabic Dialect Diversity</span></h4>
+          <p class="ch-desc">
+            اللهجة السعودية ليست متجانسة — اللهجة النجدية والحجازية والجنوبية مختلفة جوهرياً. تدريب نموذج على لهجة واحدة
+            وتطبيقه على أخرى يُفقده الدقة. هذا التحدي هو فرصة بحثية حقيقية للمختصين المحليين.
+          </p>
+        </div>
+
+        <div class="challenge-card fade-up" id="ch-trust">
+          <span class="ch-icon">🤝</span>
+          <div class="ch-num en">Challenge · 06</div>
+          <h4 class="ch-title">ثقة الموظف بالنظام<br><span class="en"
+              style="font-size:15px;color:var(--text-dim);">Human-AI Trust</span></h4>
+          <p class="ch-desc">
+            إذا اقترح النظام للموظف عرضاً بقيمة 100 ريال كتعويض، لكن الموظف يعلم أن العميل عصبيّ بسبب مشكلة تقنية من طرف
+            الشركة — من يتخذ القرار؟ بناء الثقة بين الموظف والذكاء الاصطناعي تحدٍّ إدارة يسبق التحدي التقني.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FUTURE ══ -->
+  <section id="future" class="future-section">
+    <div class="container">
+      <div class="section-tag"><span class="num en">06</span><span>المستقبل المتوقع</span></div>
+      <h2 class="section-title">ثلاثة تحوّلات قادمة<br>في مراكز الدعم السعودية</h2>
+      <p class="section-intro">تتجه مراكز دعم قطاع الاتصالات بحلول 2030 نحو تحوّلات جوهرية — أهمها للمتخصصين السعوديين:
+        تطوير نماذج لغوية ضخمة وطنية وتوطين تقنيات الذكاء الاصطناعي في بيئات حرجة.</p>
+
+      <div class="future-cards">
+
+        <div class="future-card fade-up" id="future-bots">
+          <span class="f-icon">🎭</span>
+          <h4>الوكلاء الافتراضيون المتعاطفون<br><span class="en"
+              style="font-weight:400;font-size:16px;color:var(--accent);">Empathetic Voice Bots</span></h4>
+          <p>
+            ستتجاوز الروبوتات الصوتية الجيلَ الحالي الجامد الآلي، لتتمكن من تكييف نبرة صوتها آلياً — فإذا كان العميل
+            منفعلاً، سيتحدث الروبوت بهدوء واحترام لتهدئته، وإذا كان مرحاً، سيتفاعل بأسلوب أكثر ودّية.
+          </p>
+          <div class="yr">2025 — 2027 · في الأفق</div>
+        </div>
+
+        <div class="future-card fade-up" id="future-churn">
+          <span class="f-icon">🛡️</span>
+          <h4>منع التسرّب الفوري بلا تدخّل بشري<br><span class="en"
+              style="font-weight:400;font-size:16px;color:var(--accent2);">Real-time Churn Prevention</span></h4>
+          <p>
+            سيقوم النظام آلياً بمنح العميل الغاضب (ذو القيمة العالية) خصماً فورياً ومباشراً أثناء المكالمة دون الحاجة
+            لتدخّل بشري أو رفع طلبات استثنائية — حوسبة فعل الاحتفاظ بالكامل.
+          </p>
+          <div class="yr">2026 — 2028 · قادم</div>
+        </div>
+
+        <div class="future-card fade-up" id="future-local">
+          <span class="f-icon">🇸🇦</span>
+          <h4>توطين النماذج اللغوية الضخمة<br><span class="en"
+              style="font-weight:400;font-size:16px;color:var(--accent3);">Arabic LLMs — ALLaM</span></h4>
+          <p>
+            محلياً، سيتم دمج النماذج اللغوية السعودية الضخمة (مثل ALLaM) في مراكز الدعم لتوفير تحليل دقيق للثقافة
+            واللهجات بنسبة 100% — متوافق مع PDPL وسيادة البيانات الوطنية، مما يفتح فرصاً بحثية حقيقية للكوادر المحلية.
+          </p>
+          <div class="yr">رؤية 2030 · مستمر</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ REFS ══ -->
+  <section id="refs" class="refs-section">
+    <div class="container">
+      <div class="section-tag"><span class="num en">07</span><span>المراجع</span></div>
+      <h2 class="section-title" style="margin-bottom:48px;">المصادر العلمية<br>والمراجع المعتمدة</h2>
+
+      <div class="refs-grid">
+        <div class="refs-col">
+          <h5>الأوراق العلمية</h5>
+          <ul>
+            <li>Poria, S., et al. (2017). A review of affective computing: From unimodal analysis to multimodal emotion
+              recognition. <span class="en" style="font-size:11px;">Information Fusion.</span></li>
+            <li>Antoun, W., et al. (2020). AraBERT: Transformer-based Model for Arabic Language Understanding. <span
+                class="en" style="font-size:11px;">LREC.</span> — ورقة مرجعية لتحليل اللهجات العربية</li>
+            <li>Khalil, R., et al. (2021). Speech Emotion Recognition using CNN and LSTM. <span class="en"
+                style="font-size:11px;">IEEE/ACM Transactions.</span> — لتطبيقات تحليل نبرة الصوت</li>
+          </ul>
+        </div>
+        <div class="refs-col">
+          <h5>تقارير الشركات</h5>
+          <ul>
+            <li>Google Cloud (2024). Contact Center AI (CCAI) & Agent Assist Documentation.</li>
+            <li>Vodafone Global Group (2023). TOBi Virtual Assistant & Customer Care Case Study.</li>
+            <li>هيئة البيانات والذكاء الاصطناعي (SDAIA). نظام حماية البيانات الشخصية (PDPL).</li>
+          </ul>
+        </div>
+        <div class="refs-col">
+          <h5>روابط رسمية</h5>
+          <ul>
+            <li><a href="https://cloud.google.com/solutions/contact-center" target="_blank" rel="noopener">Google Cloud
+                CCAI ↗</a></li>
+            <li><a href="https://www.vodafone.com/business/digital-solutions/artificial-intelligence" target="_blank"
+                rel="noopener">Vodafone AI Solutions ↗</a></li>
+            <li><a href="https://www.stc.com.sa" target="_blank" rel="noopener">STC Group — DARE Strategy ↗</a></li>
+            <li><a href="https://sdaia.gov.sa" target="_blank" rel="noopener">SDAIA — PDPL ↗</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-text en">Sentiment × Call Centers</span>
+        <p>
+          تقرير بحثي في مقرر <span class="en">Advanced Deep Learning</span> يستعرض تطبيقات التعلم العميق في تحليل مشاعر
+          العملاء بمراكز الدعم الفني — مع التركيز على نماذج <span class="en">NLP</span> و<span class="en">Speech Emotion
+            Recognition</span> ودراسات حالة من <span class="en">Google Cloud</span> و<span class="en">Vodafone</span>
+          ومجموعة <span class="en">stc</span>.
+        </p>
+      </div>
+      <div class="footer-links">
+        <h6>روابط سريعة</h6>
+        <ul>
+          <li><a href="#intro">الملخص التنفيذي</a></li>
+          <li><a href="#compare">التنبؤي والتوليدي</a></li>
+          <li><a href="#models">نماذج التعلم العميق</a></li>
+          <li><a href="#companies">الحالات الدراسية</a></li>
+          <li><a href="#challenges">التحديات</a></li>
+          <li><a href="#future">المستقبل</a></li>
+          <li><a href="#refs">المراجع</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>
+        <span class="dot"></span>
+        تحليل مشاعر العملاء في مراكز الدعم · Advanced Deep Learning · الذكاء الاصطناعي في قطاع الاتصالات
+      </span>
+      <span class="en">2025 · Built with AI Tools · Telecom Sector</span>
+    </div>
+  </footer>
+
+  <script>
+    // Fade-up observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Active nav highlight
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const navObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(l => {
+            l.style.color = '';
+            if (l.getAttribute('href') === '#' + e.target.id) l.style.color = 'var(--accent)';
+          });
+        }
+      });
+    }, { threshold: 0.35 });
+    sections.forEach(s => navObs.observe(s));
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const t = document.querySelector(link.getAttribute('href'));
+        if (t) { e.preventDefault(); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 68, behavior: 'smooth' }); }
+      });
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-
-  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-  // ── Active nav on scroll ──
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-
-  const navObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        navLinks.forEach(link => {
-          link.style.color = '';
-          if (link.getAttribute('href') === '#' + entry.target.id) {
-            link.style.color = 'var(--accent)';
-          }
-        });
-      }
-    });
-  }, { threshold: 0.4 });
-
-  sections.forEach(s => navObserver.observe(s));
-
-  // ── Smooth scroll ──
-  document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const target = document.querySelector(link.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        const offset = target.getBoundingClientRect().top + window.scrollY - 70;
-        window.scrollTo({ top: offset, behavior: 'smooth' });
-      }
-    });
-  });
-
-  // ── Stats counter animation ──
-  function animateValue(el, start, end, duration) {
-    const startTime = performance.now();
-    const update = (time) => {
-      const progress = Math.min((time - startTime) / duration, 1);
-      const value = Math.floor(progress * (end - start) + start);
-      el.textContent = value;
-      if (progress < 1) requestAnimationFrame(update);
-    };
-    requestAnimationFrame(update);
-  }
-</script>
+  </script>
 
 </body>
+
 </html>
